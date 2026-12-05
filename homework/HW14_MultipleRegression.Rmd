@@ -1,6 +1,6 @@
 ---
 title: "Multiple Regression Analysis: Maryland Voter Turnout"
-name: "YOUR NAME HERE"
+name: "Tony Sanders"
 ---
 
 # Introduction
@@ -26,7 +26,15 @@ head(md_turnout)
 
 Before building our model, let's explore the data to understand the variables and their relationships. Examine the correlation matrix to see how the independent variables relate to each other and to the dependent variable (voter turnout). Which variables seem to be correlated? Are there any that are not correlated at all? Also look at the multiple scatterplots. Which variables seem to have a linear relationship with the dependent variable? Which do not?
 
-ANSWER HERE
+ANSWER HERE: It seems the strongest relationship with voter turnout is unemployment. That has a negative correlation of -0.74. Looking at counties with higher unemployment rates, those had lower voter turnout. The percentage of white residents also has a strong relationship with turnout but with a positive correlation of 0.69.
+
+Meanwhile, median age (0.50) and income (0.45) had moderate positive relationships with turnout. Weaker relationships I'm seeing are for residents with bachelor's degrees or higher (0.30) and population (-0.39).
+
+Something else I noticed was the relationship between income and residents with bachelor's degrees or higher. Those two variables had a strong positive correlation of 0.75. However, the relationship between education and median age was almost nonexistent, with a correlation of 0.04.
+
+The scatterplots helped me see these relationships more clearly. Unemployment showed the strongest downward trend, while the percentage of white residents had a noticeable upward trend. Income and median age also appeared to have positive linear relationships with turnout, although the points were more spread out. Population and the percentage of college graduates showed weaker patterns.
+
+What I'm taking away from this is that unemployment appears to have the strongest relationship with voter turnout among the variables we're examining. However, these correlations don't necessarily mean that any one factor is responsible for people voting or staying home.
 
 ```{r}
 # Summary statistics
@@ -87,7 +95,13 @@ The coefficients tell us the estimated effect of each independent variable on th
 
 Examine the output of the model, checking the coefficients, residuals, and overall model fit. How well does this multiple variable model predict turnout? Do any of the variables seem to be insignificant? Is this a useful model, based on what you've seen? Why?
 
-ANSWER HERE
+ANSWER HERE: The regression model seems to do a pretty good job explaining voter turnout across Maryland. It explained about 85% of the differences in turnout, or 80% after adjusting for the six variables. The overall model was statistically significant.
+
+Three factors were statistically significant: income (p = 0.0049), median age (p = 0.0404) and the percentage of white residents (p = 0.0124). All three had positive coefficients, meaning higher values were associated with higher voter turnout when accounting for the other factors. Population, education and unemployment had negative coefficients, but none were statistically significant.
+
+What surprised me was unemployment. Earlier, it had the strongest correlation with voter turnout (-0.74). However, once the other variables were included, it was no longer statistically significant (p = 0.1557). That shows me why examining one relationship isn't always enough.
+
+The median residual was close to zero, while the residual standard error was about 2.17 percentage points. The residuals ranged from approximately -5.4 to +2.4 percentage points. Overall, I think the model does a good job explaining turnout in this dataset, but with only 24 jurisdictions, I wouldn't automatically assume these findings would hold up in another election.
 
 ```{r}
 # Build initial model with all predictors
@@ -101,19 +115,23 @@ summary(initial_model)
 
 Create three alternative models by adding or removing variables to see if we can improve the model's performance. Turnout will always be the dependent variable, but you should alter the independent variables by removing or adding some. Then compare the models using adjusted R-squared values. Are any of the models significantly better than the others?
 
-ANSWER HERE
+ANSWER HERE: After comparing the four models, Model 4 performed slightly better than the original model but not by much. It had an adjusted R-squared of 0.8024, compared with 0.8023 for the original model. Model 4 used income, median age and the percentage of white residents, while the original included six variables.
+
+Model 3, which only looked at unemployment, had an adjusted R-squared of 0.5261. Model 2, which only examined median age, performed the worst at 0.2111.
+
+What I'm taking away from this is that adding more variables doesn't necessarily improve the results. Model 4 explained about the same amount of variation in voter turnout as the original, despite using three fewer variables. I would favor Model 4 because it's simpler, although the difference between those two models is too small to call a meaningful improvement based on adjusted R-squared alone.
 
 ```{r}
 # Model 2
-model2 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model2 <- lm(turnout ~ median_age, data = md_turnout)
 summary(model2)
 
 # Model 3
-model3 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model3 <- lm(turnout ~ pct_unemployed, data = md_turnout)
 summary(model3)
 
 # Model 4
-model4 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model4 <- lm(turnout ~ income + median_age + pct_white, data = md_turnout)
 summary(model4)
 
 # Compare models
@@ -141,4 +159,14 @@ ggplot(model_comparison, aes(x = reorder(Model, Adjusted_R_squared), y = Adjuste
 
 Without using the words "multiple regression model", describe how you could use this analysis to cover an election or voter participation story.
 
-ANSWER HERE
+ANSWER HERE: I'd use these findings to explore why some counties have higher voter turnout than others. The numbers suggest that income, median age, and the percentage of white residents are related to turnout. However, I'd also want to know whether accessibility plays a role, especially in rural counties.
+
+Are residents living too far away from polling locations? Are they having difficulty securing transportation? Do they have a post office, mailbox, or ballot drop box nearby? I'd also want to know whether residents are aware of mail-in voting and whether they trust the process.
+
+Another area I'd investigate is unemployment. Are residents dealing with layoffs, illnesses, or deaths in their families? Have some had to leave their jobs to care for loved ones? I'd want to know whether those circumstances create additional challenges for voting.
+
+I'd also examine age and education more closely. Are younger residents experiencing different challenges than older residents? Our data only measures people with bachelor's degrees or higher, so I'd be interested in looking at participation among those with high school diplomas, some college, or less formal education. Are they receiving enough information about voting, and do they feel well-informed about the issues affecting their communities?
+
+I'm curious about news consumption. How often do residents follow the news, and where do they get their information? Are they becoming turned off by what they're seeing and hearing? Maybe some residents aren't facing any accessibility challenges at all when it comes to voting. Perhaps they don't believe their vote matters or that anything will change regardless of who's elected.
+
+I'd speak with residents, election officials, and voting advocacy groups to understand better what's happening. The statistics give me a starting point, but I'd want to hear directly from people before drawing any conclusions about what's driving voter participation.
