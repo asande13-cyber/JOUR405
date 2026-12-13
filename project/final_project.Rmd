@@ -1,7 +1,7 @@
 ---
 title: "final_project.Rmd"
 output: html_document
-date: "2026-11-09"
+date: "2026-12-13"
 Author: Tony Lee Sanders
 ---
 
@@ -85,7 +85,7 @@ Following Professor Willis's feedback on my initial data exploration, I've conti
 
 So far, I've calculated yearly averages and medians, examined the available data and created a line graph showing weekly television viewership. I've also begun identifying the different periods of CM Punk's AEW tenure so I can compare the ratings more closely.
 
-###Mean, Median and Standard Deviation
+### Mean, Median and Standard Deviation
 
 As Professor Willis previously recommended, one of my main priorities is comparing the mean, median and standard deviation of weekly viewership during Punk's active, absent and post-AEW periods.
 
@@ -93,7 +93,7 @@ I think these measurements will be particularly useful because they can help me 
 
 For example, two periods could have similar average audiences but very different fluctuations in weekly viewership. I also want to account for the number of episodes in each group since the periods aren't all the same length.
 
-###Examining Trends and Outliers
+### Examining Trends and Outliers
 
 I've already created a line graph showing Dynamite's weekly television viewership. My next goal is to use that graph alongside the different CM Punk periods to identify any noticeable changes.
 
@@ -101,7 +101,7 @@ We've previously worked with quartiles, the interquartile range and standard dev
 
 Something else I'm interested in is whether a few particularly successful episodes could influence the averages enough to make one period appear stronger than another.
 
-###Statistical Significance and Confidence Intervals
+### Statistical Significance and Confidence Intervals
 
 Another analysis I'd like to explore is whether differences in average viewership between the periods are statistically significant.
 
@@ -113,7 +113,7 @@ I'm particularly interested in whether a two-sample t-test could be useful for c
 
 I also wonder whether the fact that these are weekly television ratings, rather than independent random observations, affects which tests would be appropriate.
 
-###Correlation and Linear Regression
+### Correlation and Linear Regression
 
 After completing Homework 15, I also believe correlation and linear regression could be useful for my project.
 
@@ -125,7 +125,7 @@ I'm also interested in whether there's a strong correlation between total televi
 
 However, I recognize that these analyses might provide supporting information rather than directly answering my main research question.
 
-###Limitations and Additional Questions
+### Limitations and Additional Questions
 
 One challenge is that CM Punk's presence or absence wasn't the only factor that could influence AEW's television ratings.
 
@@ -194,6 +194,8 @@ annual <- ratings$annual |>
 
 ## Exploring the AEW Dynamite Data
 
+I'm loading my saved CSV file so I can examine the 367 Dynamite episodes without relying on the original website.
+
 ```{r}
 library(tidyverse)
 
@@ -209,6 +211,7 @@ dynamite_data |>
     missing_viewers = sum(is.na(viewers))
   )
 ```
+The dataset contains 367 episodes with no missing viewership figures. Now I want to compare the yearly averages and medians to see how the audience changed over time.
 
 ```{r}
 
@@ -220,6 +223,8 @@ dynamite_data |>
     median_viewers = median(viewers)
   )
 ```
+Dynamite averaged approximately 956,000 viewers in 2022, compared with 587,000 in 2025. That gives me an indication of the decline, but I also want to examine the weekly ratings.
+
 
 ## AEW Dynamite Data Exploration
 
@@ -266,6 +271,8 @@ ggplot(dynamite_data, aes(x = air_date, y = viewers)) +
     y = "Television Viewers"
   )
 ```
+
+This graph helps me see the week-to-week fluctuations alongside the longer-term decline. I want to examine whether any major changes line up with Punk's arrival, absences or departure.
 
 ## CM Punk Timeline for Viewership Comparisons
 
@@ -327,11 +334,14 @@ dynamite_data <- dynamite_data |>
       TRUE ~ NA_character_ )
   )
 ```
+I've assigned each episode to a period based on Punk's availability. Now I'm checking how many episodes belong to each group.
+
 
 ```{r}
  dynamite_data |>
   count(period)
 ```
+All 367 episodes are accounted for. Next, I'm comparing the averages, medians and standard deviations to see how the groups differ.
 
 ```{r}
 dynamite_data |>
@@ -343,6 +353,8 @@ dynamite_data |>
     sd_viewers = round(sd(viewers, na.rm = TRUE), 0)
   )
 ```
+The active period averaged 960,345 viewers, compared with 911,640 during his absences and 667,179 after his departure. I'm using ANOVA to see whether the differences among the three groups are statistically significant.
+
 
 ```{r}
 punk_comparison <- dynamite_data |>
@@ -352,7 +364,7 @@ punk_anova <- aov(viewers ~ period, data = punk_comparison)
 
 summary(punk_anova)
 ```
-###So...what do we see exactly now that we've done the ANOVA test?
+### So...what do we see exactly now that we've done the ANOVA test?
 
 An ANOVA comparing Dynamite's average viewership during CM Punk's active, absent and post-departure periods found a statistically significant difference among the three groups (F = 187.9, p < 0.001). However, this test alone does not establish which groups differed or whether Punk's presence caused the changes.
 
@@ -362,7 +374,7 @@ Professor Willis mentioned Tukey's test earlier in the semester. I'm using it he
 TukeyHSD(punk_anova)
 ```
 
-### To visualize the period comparisons more clearly, I created a bar chart below showing average weekly Dynamite viewership during the before, active, absent and after periods. This makes it easier to see that average viewership was highest during Punk's active period, remained relatively strong during his absences, and dropped noticeably after his departure.**
+### To visualize the period comparisons more clearly, I created a bar chart below showing average weekly Dynamite viewership during the before, active, absent and after periods. This makes it easier to see that average viewership was highest during Punk's active period, remained relatively strong during his absences, and dropped noticeably after his departure.
 
 ```{r}
 plot_data <- dynamite_data |>
@@ -418,7 +430,7 @@ The model explained about 67% of the variation in weekly viewership. What I'm ta
 
 ### Let's Revisit CM Punk's Active Periods
 
-Professor Willis brought up something important I considered when putting together my original comparisons. When CM Punk returned to AEW in June 2023, he primarily appeared on Collision rather than Dynamite due to conflict with certain colleagues. I originally counted those weeks as active because Punk was still with AEW. However, since my research focuses on Dynamite's television ratings, I want to see whether the results change if I treat those weeks as periods when Punk wasn't primarily appearing on Dynamite. I'm keeping my original results so I can compare both approaches and see whether this changes my findings.
+Professor Willis brought up something important I hadn't considered when putting together my original comparisons. When CM Punk returned to AEW in June 2023, he primarily appeared on Collision rather than Dynamite due to conflict with certain colleagues. I originally counted those weeks as active because Punk was still with AEW. However, since my research focuses on Dynamite's television ratings, I want to see whether the results change if I treat those weeks as periods when Punk wasn't primarily appearing on Dynamite. I'm keeping my original results so I can compare both approaches and see whether this changes my findings.
 
 ```{r}
 
@@ -520,7 +532,7 @@ The model also estimated that Dynamite lost approximately 1,352 viewers per week
 
 What I'm taking away from this is that Dynamite's television schedule played an important role in the numbers. Those episodes airing outside Wednesday were associated with noticeably lower ratings, and accounting for them helped explain more of the changes in viewership. However, the overall downward trend was still there. I can't automatically say Punk leaving was responsible for that decline, especially when other factors were affecting the show's ratings.
 
-### CM Punk's arrival vs depature
+### CM Punk's arrival vs departure
 
 Professor Willis also suggested looking more closely at the weeks surrounding Punk's arrival in August 2021 and his departure in September 2023. I want to see whether Dynamite experienced an immediate change in viewership following those events or whether the ratings changed more gradually. This could help me understand whether the numbers support a connection to Punk or whether the show's broader ratings trend tells a different story.
 
