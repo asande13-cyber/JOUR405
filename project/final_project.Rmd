@@ -362,7 +362,7 @@ Professor Willis mentioned Tukey's test earlier in the semester. I'm using it he
 TukeyHSD(punk_anova)
 ```
 
-###To visualize the period comparisons more clearly, I created a bar chart below showing average weekly Dynamite viewership during the before, active, absent and after periods. This makes it easier to see that average viewership was highest during Punk's active period, remained relatively strong during his absences, and dropped noticeably after his departure.**
+### To visualize the period comparisons more clearly, I created a bar chart below showing average weekly Dynamite viewership during the before, active, absent and after periods. This makes it easier to see that average viewership was highest during Punk's active period, remained relatively strong during his absences, and dropped noticeably after his departure.**
 
 ```{r}
 plot_data <- dynamite_data |>
@@ -416,20 +416,157 @@ Another thing that stood out was the overall decline in ratings. The model estim
 
 The model explained about 67% of the variation in weekly viewership. What I'm taking away from this is that AEW's ratings were affected by a broader downward trend. While viewership was significantly lower after Punk left, these numbers alone don't prove his departure was responsible. There's more to the story than whether Punk was with the company.
 
+### Let's Revisit CM Punk's Active Periods
 
+Professor Willis brought up something important I considered when putting together my original comparisons. When CM Punk returned to AEW in June 2023, he primarily appeared on Collision rather than Dynamite due to conflict with certain colleagues. I originally counted those weeks as active because Punk was still with AEW. However, since my research focuses on Dynamite's television ratings, I want to see whether the results change if I treat those weeks as periods when Punk wasn't primarily appearing on Dynamite. I'm keeping my original results so I can compare both approaches and see whether this changes my findings.
 
+```{r}
 
+punk_dynamite_data <- dynamite_data |>
+  mutate(
+    period_dynamite = if_else(
+      period == "Active" &
+        between(air_date, as.Date("2023-06-21"),
+                as.Date("2023-08-23")),
+      "Absent",
+      period
+    )
+  )
 
+punk_dynamite_data |>
+  count(period_dynamite)
+```
+### Making Sense of the revised active periods
 
+After revisiting CM Punk's active periods, I found 10 episodes moved from the active category to the absent category. That leaves 45 active episodes and 60 absent episodes. The total number of episodes remains at 367.
+I made this change because Punk was primarily appearing on Collision during summer 2023, rather than Dynamite. Since I'm studying Dynamite's ratings, it makes sense to separate those weeks from the periods when he was more involved with the show. Now I want to calculate the averages again to see whether those 10 episodes make a difference. If the averages change, that could also affect the results of my ANOVA, Tukey's test, and regression. I want to see whether my original findings still hold up after making this adjustment.
 
+```{r}
 
+punk_dynamite_data |>
+  group_by(period_dynamite) |>
+  summarize(
+    episodes = n(),
+    mean_viewers = round(mean(viewers, na.rm = TRUE), 0),
+    median_viewers = median(viewers, na.rm = TRUE),
+    sd_viewers = round(sd(viewers, na.rm = TRUE), 0)
+  )
+```
+After recalculating the averages, I noticed something interesting. Dynamite averaged 979,844 viewers during Punk's revised active periods, compared with 905,133 during his absences. That's a difference of about 74,711 viewers per episode. Originally, the difference was only about 48,705 viewers. So moving those 10 episodes from active to absent actually increased the gap between the two groups. This suggests that how I classify Punk's involvement with Dynamite matters when comparing the ratings. However, just because the difference is larger doesn't automatically mean it's statistically significant. I want to run ANOVA again, followed by Tukey's test, to see whether my original conclusions still hold up.
 
+```{r}
 
+punk_dynamite_comparison <- punk_dynamite_data |>
+  filter(period_dynamite %in% c("Active", "Absent", "After"))
 
+punk_dynamite_anova <- aov(
+  viewers ~ period_dynamite,
+  data = punk_dynamite_comparison
+)
 
+summary(punk_dynamite_anova)
+```
+Now that ANOVA has confirmed significant differences among the three periods, I want to use Tukey's test to find out which groups are different. I'm particularly interested in whether the gap between Punk's active and absent periods is now statistically significant after reclassifying those 10 episodes.
 
+```{r}
+TukeyHSD(punk_dynamite_anova)
+```
+Now that the revised Tukey test found a significant difference between Punk's active and absent periods, I want to run regression again while accounting for time. This will help me see whether that difference remains once I consider Dynamite's broader ratings trend.
 
+```{r}
 
+punk_dynamite_comparison <- punk_dynamite_comparison |>
+  mutate(
+    weeks_since_start = as.numeric(air_date - min(air_date)) / 7,
+    period_dynamite = factor(
+      period_dynamite,
+      levels = c("Active", "Absent", "After")
+    )
+  )
+
+punk_dynamite_regression <- lm(
+  viewers ~ weeks_since_start + period_dynamite,
+  data = punk_dynamite_comparison
+)
+
+summary(punk_dynamite_regression)
+```
+After running regression again, I noticed that the difference between Punk's revised active and absent periods was no longer statistically significant once I accounted for time (p = 0.6307). That's interesting because Tukey's test had found a significant difference between those same periods. The model also estimated that Dynamite lost approximately 1,262 viewers per week over time. After Punk's departure, viewership was still significantly lower than during his active periods, by about 105,711 viewers after accounting for time. What I'm taking away from this is that changing how I classified those 10 episodes affected my earlier results, but accounting for time still makes a difference. The model explained about 67% of the variation in viewership. I still can't say Punk's departure caused the decline, especially when the ratings were already changing over time.
+
+### 17 Episodes of Dynamite didn't air on Wednesday Theory
+
+Professor Willis also pointed out that 17 episodes of Dynamite aired on nights other than Wednesday, which is the show's regular night. Some of those episodes had unusually low ratings. I want to see whether those scheduling changes made a difference in viewership. If an episode aired on another night, viewers might not have watched it as they normally would. By including that information in my regression, I can see whether the differences between Punk's active, absent and post-departure periods still hold up.
+
+```{r}
+
+punk_dynamite_comparison <- punk_dynamite_comparison |>
+  mutate(not_wed = wday(air_date) != 4)
+
+punk_dynamite_comparison |>
+  count(period_dynamite, not_wed)
+
+punk_dynamite_regression_wed <- lm(
+  viewers ~ weeks_since_start + period_dynamite + not_wed,
+  data = punk_dynamite_comparison
+)
+
+summary(punk_dynamite_regression_wed)
+```
+After accounting for the episodes that aired outside Wednesday, I found something interesting. Nine of the 267 episodes in my comparison aired on different nights. According to the regression, those episodes averaged approximately 188,404 fewer viewers after accounting for time and Punk's status. The difference was statistically significant (p < 0.001).
+
+Another thing that stood out was how much the results improved. Before accounting for the schedule changes, my model explained about 67% of the variation in viewership. That increased to nearly 71% after including the episodes that aired outside Wednesday.
+
+The model also estimated that Dynamite lost approximately 1,352 viewers per week over time. The difference between Punk's active and absent periods still wasn't statistically significant (p = 0.5863). Meanwhile, viewership after his departure remained significantly lower than during his active periods, by approximately 92,469 viewers after accounting for time and the broadcast schedule.
+
+What I'm taking away from this is that Dynamite's television schedule played an important role in the numbers. Those episodes airing outside Wednesday were associated with noticeably lower ratings, and accounting for them helped explain more of the changes in viewership. However, the overall downward trend was still there. I can't automatically say Punk leaving was responsible for that decline, especially when other factors were affecting the show's ratings.
+
+### CM Punk's arrival vs depature
+
+Professor Willis also suggested looking more closely at the weeks surrounding Punk's arrival in August 2021 and his departure in September 2023. I want to see whether Dynamite experienced an immediate change in viewership following those events or whether the ratings changed more gradually. This could help me understand whether the numbers support a connection to Punk or whether the show's broader ratings trend tells a different story.
+
+```{r}
+
+# Dynamite ratings surrounding Punk's arrival in August 2021
+dynamite_data |>
+  filter(between(air_date, as.Date("2021-08-11"),
+                 as.Date("2021-09-08"))) |>
+  select(air_date, viewers, note)
+
+# Dynamite ratings surrounding Punk's departure in September 2023
+dynamite_data |>
+  filter(between(air_date, as.Date("2023-08-16"),
+                 as.Date("2023-09-27"))) |>
+  select(air_date, viewers, note)
+```
+### Making sense of the data above
+
+After examining the weeks surrounding Punk's arrival in August 2021, I noticed Dynamite went from 975,000 viewers on August 18 to 1,172,000 on August 25. That's an increase of 197,000 viewers in just one week. However, the numbers fluctuated afterward, dropping to 1,047,000 before reaching 1,319,000 on September 8. What I found even more interesting was what happened after Punk was fired in September 2023. Dynamite had 871,000 viewers on August 30, followed by 887,000 on September 6 and 888,000 on September 13. The show even reached 984,000 viewers on September 20 before dropping to 855,000 the following week.
+
+What I'm taking away from this is that Punk's arrival coincided with a noticeable increase in viewership, but his departure didn't produce an immediate decline. That supports what I've been finding throughout my analysis. There's a broader downward trend in Dynamite's ratings, and I can't automatically say Punk leaving was responsible for it. There are also other factors to consider, including AEW returning to touring with live audiences in 2021. These numbers show what happened around those events, but they don't establish that Punk alone caused the changes.
+
+## Final Story Pitch
+
+I went into this project wanting to test something I've heard wrestling fans debate for years. Did CM Punk help AEW attract more television viewers when he arrived, and did those viewers leave when he was fired?
+
+After examining 367 episodes of Dynamite from October 2019 through October 2026, I found that the numbers don't necessarily support both arguments.
+
+Punk's arrival certainly coincided with an increase in viewership. Dynamite went from 975,000 viewers on August 18, 2021, to 1,172,000 the following week. That's nearly 200,000 additional viewers. However, I didn't find that same immediate reaction when Punk was fired in September 2023. Dynamite actually increased from 871,000 viewers on August 30 to 887,000 on September 6.
+
+I also compared average viewership during Punk's active periods, his absences and after his departure. My initial ANOVA and Tukey tests found that the difference between his active and absent periods wasn't statistically significant. However, after reconsidering the summer of 2023, when Punk was primarily appearing on Collision rather than Dynamite, that difference became significant.
+
+Things changed again when I accounted for time. The difference between Punk's active and absent periods was no longer statistically significant. I also found that Dynamite was experiencing a broader decline in television viewership.
+
+Another factor I examined was the show's broadcast schedule. Professor Willis pointed out that 17 episodes aired outside Wednesday. After accounting for those scheduling changes, my regression estimated that the affected episodes in my comparison drew approximately 188,404 fewer viewers. The model explained about 71% of the variation in viewership.
+
+So was I able to prove that Punk helped AEW? I found evidence of an audience increase around his arrival, but I can't say Punk alone caused it. Was I able to prove that he took viewers with him when he left? No. Although viewership was significantly lower during the post-departure period, the immediate ratings didn't collapse, and the broader decline was already taking place.
+
+I think there's a story here, but I wouldn't present it as definitive proof that Punk was either responsible for AEW's success or its decline. I'd focus instead on how the numbers compare with the arguments wrestling fans have been making.
+
+There are also some important limitations. My research only examined Dynamite, not AEW's entire television lineup. Punk made his debut on Rampage and later became a major part of Collision. I'd want to examine the ratings for both shows, particularly episodes featuring Punk and those that aired after his departure. That could provide a more complete picture of his impact on AEW's television audience.
+
+I'd also want to speak with television ratings analysts, wrestling journalists and AEW representatives to better understand the numbers. Other questions I'd investigate include the move from TNT to TBS, competing programming, changes in television viewing habits and the impact of AEW returning to touring with live audiences.
+
+My biggest takeaway is that there's more to this story than whether Punk was on television. The numbers suggest AEW's ratings problems are more complicated than one wrestler arriving or leaving. I think that's worth investigating further before drawing any final conclusions.
 
 
 

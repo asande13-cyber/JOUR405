@@ -355,6 +355,126 @@ display: none;
 </div>
 
 
+<div id="final-project-running-statistical-tests-11.23.26" class="section level2">
+<h2>Final Project: Running Statistical Tests 11.23.26</h2>
+<p>For this week’s assignment, I was able to take several of the
+statistical tests we’ve learned in class and apply them to my AEW
+Dynamite project. I wanted to see whether CM Punk’s presence or absence
+made a difference in the show’s television viewership and whether the
+numbers changed after he left AEW.</p>
+<p>I started by using the code Professor Willis provided to separate the
+episodes into different periods. My dataset contains 367 episodes,
+including 99 before Punk arrived, 55 during his active periods, 50
+during his absences, 162 after his departure and one transition episode.
+Once I had those numbers, I calculated the mean, median and standard
+deviation for each period.</p>
+<p>What stood out was that Dynamite averaged 960,345 viewers during
+Punk’s active periods, compared with 911,640 during his absences. After
+he left AEW, the average dropped to 667,179 viewers. Before Punk
+arrived, the average was 828,576 viewers.</p>
+<p>The median numbers showed a similar pattern. During Punk’s active
+periods, the median was 954,000 viewers, compared with 902,000 during
+his absences and 656,500 after his departure.</p>
+<p>I also noticed that the standard deviation was higher when Punk was
+active, at 123,609 viewers, compared with 83,380 during his absences.
+That told me viewership fluctuated more during his active periods, even
+though the average audience was higher.</p>
+<p>I then tried ANOVA, which Professor Willis recommended because I was
+comparing three main groups. Using Punk’s active, absent and
+post-departure periods, I had 267 episodes to compare.</p>
+<p>The test showed a statistically significant difference among the
+groups (F = 187.9, p &lt; 0.001). However, that didn’t tell me which
+periods were actually different, so I followed up with Tukey’s test.</p>
+<p>This is where I found something interesting. Dynamite averaged about
+48,705 more viewers when Punk was active compared with when he was
+absent, but that difference wasn’t statistically significant (p =
+0.0684).</p>
+<p>Meanwhile, viewership after his departure was significantly lower
+than during both his active and absent periods (p &lt; 0.001 for both
+comparisons).</p>
+<p>I thought that was interesting because it showed that Punk being
+unavailable didn’t necessarily mean Dynamite would experience a
+statistically significant decline in viewership.</p>
+<p>I also ran multiple regression after Professor Willis suggested
+accounting for time. Before doing that, the difference between Punk’s
+active periods and the period after his departure was approximately
+293,166 viewers.</p>
+<p>Once I accounted for time, that estimated difference dropped to
+101,545 viewers. The difference was still statistically significant, but
+it wasn’t nearly as large as it first appeared.</p>
+<p>The regression also estimated a decline of approximately 1,278
+viewers per week over time, even after accounting for Punk’s status.
+Meanwhile, the difference between his active and absent periods was
+about 7,804 viewers after accounting for time, and that wasn’t
+statistically significant (p = 0.6974).</p>
+<p>The model explained approximately 67% of the variation in weekly
+viewership.</p>
+<p>That changed how I looked at the numbers. There’s clearly a
+difference between the periods, but I can’t automatically say Punk
+leaving caused Dynamite’s ratings to decline. The overall trend in
+television viewership needs to be considered, too.</p>
+<p>Getting all of this to work in RStudio wasn’t as straightforward as I
+expected. One of the first problems happened when I tried running
+dynamite_data |&gt; count(period). RStudio returned an error saying the
+period column couldn’t be found.</p>
+<p>I eventually realized that the code Professor Willis provided needed
+to run first because that was what created the new column. When I
+checked my Environment, I initially had 367 observations and seven
+variables. After running his code successfully, I had eight variables,
+including period.</p>
+<p>At one point, I copied Professor Willis’s code directly into the
+Console and ran it there. That worked, but I was still having trouble
+getting the code to execute correctly from my notebook.</p>
+<p>I went back through the code and found a couple of mistakes. One
+involved an extra closing parenthesis that needed to be removed. Another
+involved the triple backticks separating my R code chunks.</p>
+<p>I had accidentally inserted spaces before the closing backticks. Once
+I corrected the formatting and made sure the backticks were at the
+beginning of the line, RStudio was able to recognize the separate chunks
+properly.</p>
+<p>That helped me understand why code could work when I pasted it
+directly into the Console but still give me problems in the notebook.
+The commands themselves weren’t necessarily wrong. I had made mistakes
+with how I entered and organized them.</p>
+<p>I also had problems with RStudio showing pulsating green bars and
+messages saying that code chunks were pending execution. Clicking the
+green triangles wasn’t producing results because other chunks were
+apparently stuck waiting to finish.</p>
+<p>I tried restarting R, but that didn’t completely resolve the problem.
+Closing and reopening the notebook eventually cleared the remaining
+execution indicators. After reloading my data and running the code in
+the correct order, I was finally able to get the results I needed.</p>
+<p>Another thing I found helpful was going back through earlier JOUR 405
+assignments to compare how the code had been entered and organized. I
+wanted to make sure I wasn’t overlooking something simple with the
+formatting.</p>
+<p>I also identified some YouTube tutorials covering R Markdown, ANOVA,
+Tukey’s test and multiple regression. These were useful topics to look
+into because they directly relate to the commands I was working with and
+some of the problems I encountered.</p>
+<p>The biggest problem came when I tried knitting my notebook. RStudio
+couldn’t connect to the online JSON file containing the ratings data,
+even though I had already worked with that data successfully.</p>
+<p>I learned that knitting runs the notebook in a fresh R session, which
+meant it was trying to retrieve the data again instead of relying on
+what was already loaded in my Environment.</p>
+<p>I changed the original data-loading chunk to eval=FALSE so the
+notebook would skip downloading the JSON file. I then used the CSV file
+I had already saved and made sure tidyverse was loaded before reading
+it.</p>
+<p>I also caught a duplicate read_csv() command and removed it. After
+making those corrections, the notebook successfully knitted into an HTML
+document.</p>
+<p>What I’m taking away from this assignment is that getting the code to
+run is only part of the process. I also have to understand what the
+results mean and recognize when a statistical finding doesn’t
+necessarily prove what caused something to happen.</p>
+<p>I also learned that an error in RStudio doesn’t automatically mean
+the analysis is wrong. Sometimes I need to check how the data is loaded,
+whether the code is formatted properly or whether RStudio is actually
+executing the commands.</p>
+<p>Videos I checked out: <a href="https://www.youtube.com/watch?v=mIp3o8AhOHM" class="uri">https://www.youtube.com/watch?v=mIp3o8AhOHM</a> <a href="https://www.youtube.com/watch?v=q1RD5ECsSB0" class="uri">https://www.youtube.com/watch?v=q1RD5ECsSB0</a> <a href="https://www.youtube.com/watch?v=lpdFr5SZR0Q" class="uri">https://www.youtube.com/watch?v=lpdFr5SZR0Q</a></p>
+</div>
 <div id="final-project-test-i-can-run-11.16.26" class="section level2">
 <h2>Final Project: Test I Can Run 11.16.26</h2>
 <p>Research Question and Progress</p>
@@ -634,6 +754,9 @@ classification.</p>
 <p>After CM Punk’s Departure: September 6, 2023 – October 14, 2026</p>
 <p>Note: These periods reflect CM Punk’s general availability with AEW,
 not necessarily appearances on Dynamite every week. ========</p>
+</div>
+<div id="final-project-updates" class="section level2">
+<h2>11.23.26 Final Project Updates</h2>
 </div>
 <div id="cm-punk-viewership-analysis-by-period" class="section level2">
 <h2>CM Punk Viewership Analysis by Period</h2>
